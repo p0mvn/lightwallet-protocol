@@ -50,6 +50,8 @@ message CompactBlock {
 // it can optionally include the minimum necessary data to detect payments to transparent addresses
 // related to your wallet.
 // It can also include post-quantum (PQ) transparent inputs and outputs.
+// For v7 post-quantum shielded operations, it can also carry unpaired Orchard
+// and Ironwood spend nullifiers without paired note commitments.
 message CompactTx {
     // The index of the transaction within the block.
     uint64 index = 1;
@@ -108,6 +110,42 @@ message CompactTx {
     // is true. Clients MUST check the flag before treating an empty list as
     // evidence that the transaction has no PQ outputs.
     repeated CompactPqTxOut pqVout = 11;
+
+    // Unpaired Orchard spend nullifiers from v7 post-quantum shielded key
+    // switches, in transaction order. Each entry is a 32-byte canonical
+    // Orchard nullifier encoding.
+    //
+    // Unlike `actions`, these spends do not create Orchard note commitments.
+    // Clients MUST mark matching notes spent without appending leaves to the
+    // Orchard note commitment tree. Ordinary Orchard spends appear only in
+    // `actions`.
+    //
+    // Included when `PoolType.ORCHARD` is selected (including default shielded
+    // requests) and in `GetBlock`, `GetBlockNullifiers`, `GetBlockRange`,
+    // `GetBlockRangeNullifiers`, and `GetMempoolTx`, when
+    // `LightdInfo.pqShieldedSupport` is true. Clients MUST check that flag
+    // before treating an empty list as evidence that a transaction has no
+    // unpaired Orchard spends. Pre-NU9 clients that ignore unknown fields
+    // will silently miss these spends.
+    repeated bytes orchardSpendNullifiers = 12;
+
+    // Unpaired Ironwood spend nullifiers from v7 post-quantum shielded key
+    // switches and payments, in record order. Each entry is a 32-byte
+    // canonical Ironwood nullifier encoding.
+    //
+    // Within each JoinSplit record, nullifiers paired with encrypted outputs
+    // stay in `ironwoodActions`; remaining inputs without paired outputs
+    // appear here. Clients MUST mark matching notes spent without appending
+    // leaves to the Ironwood note commitment tree.
+    //
+    // Included when `PoolType.IRONWOOD` is selected (including default
+    // shielded requests) and in `GetBlock`, `GetBlockNullifiers`,
+    // `GetBlockRange`, `GetBlockRangeNullifiers`, and `GetMempoolTx`, when
+    // `LightdInfo.pqShieldedSupport` is true. Clients MUST check that flag
+    // before treating an empty list as evidence that a transaction has no
+    // unpaired Ironwood spends. Pre-NU9 clients that ignore unknown fields
+    // will silently miss these spends.
+    repeated bytes ironwoodSpendNullifiers = 13;
 }
 
 // A compact representation of a transparent transaction input.

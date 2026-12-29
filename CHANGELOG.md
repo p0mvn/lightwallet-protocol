@@ -5,6 +5,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this library adheres to Rust's notion of
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `compact_formats.CompactTx` has added fields `orchardSpendNullifiers` (12)
+  and `ironwoodSpendNullifiers` (13) for unpaired 32-byte Orchard and Ironwood
+  spend nullifiers from v7 post-quantum shielded key switches and payments.
+  Neither field appends leaves to the note commitment trees.
+- `service.LightdInfo` has added field `pqShieldedSupport` (21). It is true
+  when compact RPCs extract v7 post-quantum shielded operations and populate
+  `CompactTx.orchardSpendNullifiers` and `CompactTx.ironwoodSpendNullifiers`.
+  Clients scanning Orchard or Ironwood spends after NU9 must check this flag
+  before treating empty lists as complete.
+
+### Changed
+- `PoolType.ORCHARD` selects `CompactTx.orchardSpendNullifiers` alongside
+  `CompactTx.actions`, and `PoolType.IRONWOOD` selects
+  `CompactTx.ironwoodSpendNullifiers` alongside `CompactTx.ironwoodActions`.
+- `GetBlock`, `GetBlockNullifiers`, `GetBlockRange`,
+  `GetBlockRangeNullifiers`, and `GetMempoolTx` include unpaired spend
+  nullifiers for selected shielded pools (and default shielded requests) when
+  `LightdInfo.pqShieldedSupport` is true, and retain transactions whose only
+  matching shielded data is in those fields.
+
 ## [v0.7.0] - 2026-12-14
 
 The PQ transaction layout (PQ input and output lists in the v7 transparent
