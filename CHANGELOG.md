@@ -22,15 +22,18 @@ and this library adheres to Rust's notion of
   responses when `PoolType.IRONWOOD_OPAQUE_PAYLOADS` is requested and the
   server has complete opaque-payload coverage for that height.
 - `compact_formats.CompactTx` has added field `ironwoodOpaquePayloads` (14),
-  carrying one fixed 1,690-byte entry per action aligned 1:1 with
-  `ironwoodActions` for v7 Ironwood variant-2 bundles.
+  carrying one 1,690-byte entry per encrypted output of a v7 Ironwood
+  variant-1 bundle in JoinSplit order, then output order. Unpaired spends
+  do not consume entries.
 - `compact_formats.CompactTx` has added field `ironwoodBundleVariant` (15),
   reporting the ZIP 248 bundle variant of a transaction's Ironwood bundle.
 - `service.PoolType` has added value `IRONWOOD_OPAQUE_PAYLOADS` (6), which
   selects `CompactTx.ironwoodOpaquePayloads` only.
-- `service.LightdInfo` has added field `ironwoodOpaquePayloadSupport` (22),
-  set to `true` iff compact RPCs have verified complete payload coverage and
-  serve opaque payloads and inclusion markers.
+- `service.LightdInfo` has added field `ironwoodJoinSplitPayloadSupport` (23).
+  Servers with complete JoinSplit payload coverage set it and mark every
+  requested range block as complete, even when it has no outputs. Field 22
+  is reserved so support for the earlier variant-2 proposal cannot be
+  mistaken for JoinSplit support.
 
 ### Changed
 - `PoolType.ORCHARD` selects `CompactTx.orchardSpendNullifiers` alongside
@@ -43,18 +46,18 @@ and this library adheres to Rust's notion of
   matching shielded data is in those fields.
 - Unary `GetBlock` omits `ironwoodOpaquePayloads` and sets
   `ironwoodOpaquePayloadsIncluded = false` even when
-  `ironwoodOpaquePayloadSupport` is `true`. `GetBlockRangeNullifiers` ignores
+  `ironwoodJoinSplitPayloadSupport` is `true`. `GetBlockRangeNullifiers` ignores
   `IRONWOOD_OPAQUE_PAYLOADS`.
-- When `ironwoodOpaquePayloadSupport` is `false`, `GetBlockRange` and
+- When `ironwoodJoinSplitPayloadSupport` is `false`, `GetBlockRange` and
   `GetMempoolTx` reject requests naming `IRONWOOD_OPAQUE_PAYLOADS` with
   `UNIMPLEMENTED`. Requests containing `POOL_TYPE_INVALID` or an unrecognized
   `PoolType` value are rejected with `INVALID_ARGUMENT` (or `UNIMPLEMENTED`
   when combined with `IRONWOOD_OPAQUE_PAYLOADS` while unsupported, never
   `OK`).
-- When `ironwoodOpaquePayloadSupport` is `true`, `CompactTx.ironwoodBundleVariant`
+- When `ironwoodJoinSplitPayloadSupport` is `true`, `CompactTx.ironwoodBundleVariant`
   is reported on unary `GetBlock`, `GetBlockRange` (including empty-filter
-  shielded requests), and `GetMempoolTx` (`2` for variant-2 opaque-payload
-  bundles; `0` for variant-0, absent Ironwood bundles, or nullifier streams).
+  shielded requests), and `GetMempoolTx` (`1` for variant-1 JoinSplit
+  bundles, `0` for variant-0, absent Ironwood bundles, or nullifier streams).
 - Fixed the `RawTransaction` header comment to match `height = 0` for unmined
   transactions returned by `GetMempoolStream()`.
 
