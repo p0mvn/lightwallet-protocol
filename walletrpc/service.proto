@@ -137,9 +137,6 @@ message LightdInfo {
     string lightwalletProtocolVersion = 18; // version of https://github.com/zcash/lightwallet-protocol served by this server
     bool pqTransparentSupport = 19; // true if address RPCs accept PQ lookup addresses and set `GetAddressUtxosReply.pq`
     bool pqCompactSupport = 20;     // true if compact RPCs populate `CompactTx.pqVin` and `CompactTx.pqVout`
-    // Flat-format peers must not mistake a direct JoinSplit response for
-    // an empty list of spends or outputs. Use distinct capability tags.
-    reserved 21, 22;
     // True iff compact RPCs include v7 Orchard key-switch spends and direct
     // Ironwood JoinSplits for their respective pools. Clients MUST check
     // this before relying on NU9 shielded data, including nullifier streams.

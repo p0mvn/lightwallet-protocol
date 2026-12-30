@@ -135,10 +135,6 @@ message CompactTx {
     // will silently miss these spends.
     repeated bytes orchardSpendNullifiers = 12;
 
-    // The earlier flat encoding used these tags for lists of byte strings.
-    reserved 13, 14;
-    reserved "ironwoodSpendNullifiers", "ironwoodOpaquePayloads";
-
     // 1 for a selected v7 Hinoki bundle, including a payload-only or
     // nullifier-only projection. Zero for legacy, absent or filtered bundles.
     uint32 ironwoodBundleVariant = 15;

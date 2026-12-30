@@ -28,8 +28,7 @@ and this library adheres to Rust's notion of
 ### Changed
 - Variant 0 keeps `ironwoodActions`. Variant 1 replaces the unreleased
   Action and flat list encoding. Regenerate bindings and update clients
-  and servers together. The previous transaction fields (13 and 14) and
-  server capability tags (21 and 22) are reserved.
+  and servers together.
 - Shielded filters retain transactions matching only through Orchard
   key-switch spends or Ironwood JoinSplits. Nullifier RPCs retain all
   JoinSplit nullifiers in record order and omit outputs.
