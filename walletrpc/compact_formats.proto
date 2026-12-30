@@ -166,10 +166,11 @@ message CompactTx {
     // Empty for all other bundles and when payloads are not selected.
     repeated bytes ironwoodOpaquePayloads = 14;
 
-    // When `LightdInfo.ironwoodJoinSplitPayloadSupport` is true, `GetBlock`,
-    // `GetBlockRange` and `GetMempoolTx` report 1 for Hinoki JoinSplit
-    // bundles even when payloads are not requested. Zero for variant 0,
-    // absent Ironwood bundles and nullifier streams.
+    // When `LightdInfo.ironwoodJoinSplitPayloadSupport` is true, report 1
+    // for Hinoki JoinSplit bundles on `GetBlock` and on `GetBlockRange` or
+    // `GetMempoolTx` requests selecting `IRONWOOD` (including the default
+    // shielded selection) or `IRONWOOD_OPAQUE_PAYLOADS` or both. Zero for
+    // variant 0, absent Ironwood bundles, other selections and nullifier streams.
     uint32 ironwoodBundleVariant = 15;
 }
 

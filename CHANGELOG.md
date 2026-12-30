@@ -55,9 +55,9 @@ and this library adheres to Rust's notion of
   when combined with `IRONWOOD_OPAQUE_PAYLOADS` while unsupported, never
   `OK`).
 - When `ironwoodJoinSplitPayloadSupport` is `true`, `CompactTx.ironwoodBundleVariant`
-  is reported on unary `GetBlock`, `GetBlockRange` (including empty-filter
-  shielded requests), and `GetMempoolTx` (`1` for variant-1 JoinSplit
-  bundles, `0` for variant-0, absent Ironwood bundles, or nullifier streams).
+  is `1` for Hinoki JoinSplit bundles on unary `GetBlock` and on `GetBlockRange`
+  or `GetMempoolTx` when either Ironwood data or opaque payloads are selected.
+  This includes default shielded requests. The field is `0` otherwise.
 - Fixed the `RawTransaction` header comment to match `height = 0` for unmined
   transactions returned by `GetMempoolStream()`.
 
