@@ -8,41 +8,32 @@ and this library adheres to Rust's notion of
 ## [Unreleased]
 
 ### Added
-- `compact_formats.CompactTx` has added fields `orchardSpendNullifiers` (12)
-  and `ironwoodSpendNullifiers` (13) for unpaired 32-byte Orchard and Ironwood
-  spend nullifiers from v7 post-quantum shielded key switches and payments.
-  Neither field appends leaves to the note commitment trees.
-- `service.LightdInfo` has added field `pqShieldedSupport` (21). It is true
-  when compact RPCs extract v7 post-quantum shielded operations and populate
-  `CompactTx.orchardSpendNullifiers` and `CompactTx.ironwoodSpendNullifiers`.
-  Clients scanning Orchard or Ironwood spends after NU9 must check this flag
-  before treating empty lists as complete.
+- `CompactTx.orchardSpendNullifiers` (12) carries v7 Orchard key-switch spends.
+- `CompactTx.ironwoodJoinSplits` (16) carries one record per v7 Ironwood
+  JoinSplit. Each record holds all its nullifiers and ordered outputs.
+  `CompactIronwoodOutput.opaquePayload` carries 1,690 bytes when requested.
+- `LightdInfo.pqShieldedSupport` (23) signals support for Orchard key-switch
+  spends and direct Ironwood JoinSplits. Check it for NU9 shielded scans
+  even when opaque payloads are disabled.
 - `compact_formats.CompactBlock` has added field
   `ironwoodOpaquePayloadsIncluded` (9), set to `true` only in `GetBlockRange`
   responses when `PoolType.IRONWOOD_OPAQUE_PAYLOADS` is requested and the
   server has complete opaque-payload coverage for that height.
-- `compact_formats.CompactTx` has added field `ironwoodOpaquePayloads` (14),
-  carrying one 1,690-byte entry per encrypted output of a v7 Ironwood
-  variant-1 bundle in JoinSplit order, then output order. Unpaired spends
-  do not consume entries.
-- `compact_formats.CompactTx` has added field `ironwoodBundleVariant` (15),
-  reporting the ZIP 248 bundle variant of a transaction's Ironwood bundle.
-- `service.PoolType` has added value `IRONWOOD_OPAQUE_PAYLOADS` (6), which
-  selects `CompactTx.ironwoodOpaquePayloads` only.
-- `service.LightdInfo` has added field `ironwoodJoinSplitPayloadSupport` (22).
-  Servers with complete JoinSplit payload coverage set it and mark every
-  requested range block as complete, even when it has no outputs.
+- `CompactTx.ironwoodBundleVariant` (15) identifies selected variant-1
+  JoinSplits, including payload-only and nullifier-only responses.
+- `PoolType.IRONWOOD_OPAQUE_PAYLOADS` (6) selects payloads by record and
+  output. `LightdInfo.ironwoodJoinSplitPayloadSupport` (24) indicates
+  complete coverage, including range markers.
 
 ### Changed
-- `PoolType.ORCHARD` selects `CompactTx.orchardSpendNullifiers` alongside
-  `CompactTx.actions`, and `PoolType.IRONWOOD` selects
-  `CompactTx.ironwoodSpendNullifiers` alongside `CompactTx.ironwoodActions`.
-- `GetBlock`, `GetBlockNullifiers`, `GetBlockRange`,
-  `GetBlockRangeNullifiers`, and `GetMempoolTx` include unpaired spend
-  nullifiers for selected shielded pools (and default shielded requests) when
-  `LightdInfo.pqShieldedSupport` is true, and retain transactions whose only
-  matching shielded data is in those fields.
-- Unary `GetBlock` omits `ironwoodOpaquePayloads` and sets
+- Variant 0 keeps `ironwoodActions`. Variant 1 replaces the unreleased
+  Action and flat list encoding. Regenerate bindings and update clients
+  and servers together. The previous transaction fields (13 and 14) and
+  server capability tags (21 and 22) are reserved.
+- Shielded filters retain transactions matching only through Orchard
+  key-switch spends or Ironwood JoinSplits. Nullifier RPCs retain all
+  JoinSplit nullifiers in record order and omit outputs.
+- Unary `GetBlock` omits opaque payloads and sets
   `ironwoodOpaquePayloadsIncluded = false` even when
   `ironwoodJoinSplitPayloadSupport` is `true`. `GetBlockRangeNullifiers` ignores
   `IRONWOOD_OPAQUE_PAYLOADS`.
@@ -52,10 +43,6 @@ and this library adheres to Rust's notion of
   `PoolType` value are rejected with `INVALID_ARGUMENT` (or `UNIMPLEMENTED`
   when combined with `IRONWOOD_OPAQUE_PAYLOADS` while unsupported, never
   `OK`).
-- When `ironwoodJoinSplitPayloadSupport` is `true`, `CompactTx.ironwoodBundleVariant`
-  is `1` for Hinoki JoinSplit bundles on unary `GetBlock` and on `GetBlockRange`
-  or `GetMempoolTx` when either Ironwood data or opaque payloads are selected.
-  This includes default shielded requests. The field is `0` otherwise.
 - Fixed the `RawTransaction` header comment to match `height = 0` for unmined
   transactions returned by `GetMempoolStream()`.
 
