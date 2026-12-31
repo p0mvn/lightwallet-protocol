@@ -12,7 +12,7 @@ and this library adheres to Rust's notion of
 - `CompactTx.ironwoodJoinSplits` (16) carries one record per v7 Ironwood
   JoinSplit. Each record holds all its nullifiers and ordered outputs.
   `CompactIronwoodOutput.opaquePayload` carries 1,690 bytes when requested.
-- `LightdInfo.pqShieldedSupport` (23) signals support for Orchard key-switch
+- `LightdInfo.pqShieldedSupport` (21) signals support for Orchard key-switch
   spends and direct Ironwood JoinSplits. Check it for NU9 shielded scans
   even when opaque payloads are disabled.
 - `compact_formats.CompactBlock` has added field
@@ -22,7 +22,7 @@ and this library adheres to Rust's notion of
 - `CompactTx.ironwoodBundleVariant` (15) identifies selected variant-1
   JoinSplits, including payload-only and nullifier-only responses.
 - `PoolType.IRONWOOD_OPAQUE_PAYLOADS` (6) selects payloads by record and
-  output. `LightdInfo.ironwoodJoinSplitPayloadSupport` (24) indicates
+  output. `LightdInfo.ironwoodJoinSplitPayloadSupport` (22) indicates
   complete coverage, including range markers.
 
 ### Changed
