@@ -137,12 +137,12 @@ message CompactTx {
 
     // 1 for a selected v7 Hinoki bundle, including a payload-only or
     // nullifier-only projection. Zero for legacy, absent or filtered bundles.
-    uint32 ironwoodBundleVariant = 15;
+    uint32 ironwoodBundleVariant = 13;
 
     // One entry per variant-1 JoinSplit in transaction order. Clients MUST
     // reject unknown variants, variant 1 without records, records under
     // variant 0, or a transaction mixing JoinSplits and ironwoodActions.
-    repeated CompactIronwoodJoinSplit ironwoodJoinSplits = 16;
+    repeated CompactIronwoodJoinSplit ironwoodJoinSplits = 14;
 }
 
 // One v7 Ironwood payment or key-switch record. Preserve wire order and
