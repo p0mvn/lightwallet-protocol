@@ -14,16 +14,15 @@ and this library adheres to Rust's notion of
 - `CompactTx.ironwoodJoinSplits` (14) carries one record per v7 Ironwood
   JoinSplit. Each record holds all its nullifiers and ordered outputs.
   `CompactIronwoodOutput.opaquePayload` carries 1,690 bytes when requested.
-- `LightdInfo.pqShieldedSupport` (21) signals support for Orchard key-switch
-  spends and direct Ironwood JoinSplits. Check it for NU9 shielded scans
-  even when opaque payloads are disabled.
+- `LightdInfo.pqShieldedSupport` (21) signals support for v7 Orchard
+  key-switch spends, direct Ironwood JoinSplits, and complete
+  `IRONWOOD_OPAQUE_PAYLOADS` coverage (including range markers).
 - `compact_formats.CompactBlock` has added field
   `ironwoodOpaquePayloadsIncluded` (9), set to `true` only in `GetBlockRange`
   responses when `PoolType.IRONWOOD_OPAQUE_PAYLOADS` is requested and the
   server has complete opaque-payload coverage for that height.
 - `PoolType.IRONWOOD_OPAQUE_PAYLOADS` (6) selects payloads by record and
-  output. `LightdInfo.ironwoodJoinSplitPayloadSupport` (22) indicates
-  complete coverage, including range markers.
+  output.
 
 ### Changed
 - `CompactTx.ironwoodActions` (9) is scoped to Ironwood variant 0; v7
@@ -34,9 +33,9 @@ and this library adheres to Rust's notion of
   JoinSplit nullifiers in record order and omit outputs.
 - Unary `GetBlock` omits opaque payloads and sets
   `ironwoodOpaquePayloadsIncluded = false` even when
-  `ironwoodJoinSplitPayloadSupport` is `true`. `GetBlockRangeNullifiers` ignores
+  `pqShieldedSupport` is `true`. `GetBlockRangeNullifiers` ignores
   `IRONWOOD_OPAQUE_PAYLOADS`.
-- When `ironwoodJoinSplitPayloadSupport` is `false`, `GetBlockRange` and
+- When `pqShieldedSupport` is `false`, `GetBlockRange` and
   `GetMempoolTx` reject requests naming `IRONWOOD_OPAQUE_PAYLOADS` with
   `UNIMPLEMENTED`. Requests containing `POOL_TYPE_INVALID` or an unrecognized
   `PoolType` value are rejected with `INVALID_ARGUMENT` (or `UNIMPLEMENTED`
